@@ -7,7 +7,7 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
     <ItemGroup>
-        <None Update="config.ini">
+        <None Update="configure.ini">
             <CopyToOutputDirectory>
                 PreserveNewest
             </CopyToOutputDirectory>
