@@ -8,10 +8,17 @@ public class Program
     public static void Main(string[] args)
     {
         var config = new ReadConfig();
-        string src = config.GetSources();
-        string destination = config.GetDestination();
+        var src = config.GetSources();
+        var destination = config.GetDestination();
+        bool CopyFile = config.CopyType();
         var s = new CpierInstence(src, destination);
-        s.CopyFolder();
-        s.CopyFile("Téléchargements/Splinter Cell_ Deathwatch [Version française]-S1E1-480P.mp4","Téléchargements/post/next");
+        if (CopyFile)
+        {
+            s.CopyFile(src.Path,destination.Path);
+        }
+        else
+        {
+            s.CopyFolder();
+        }
     }
 }

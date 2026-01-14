@@ -1,4 +1,4 @@
-using System; 
+using System;
 using System.Collections.Generic;
 using System.IO;
 
@@ -18,61 +18,51 @@ namespace folderCpier
             Console.WriteLine("reading......");
             foreach (var line in File.ReadAllLines(configPath))
             {
-                Console.WriteLine(line);
-                Console.WriteLine($"RAW: [{line}]");
                 if (string.IsNullOrWhiteSpace(line) || line.TrimStart().StartsWith("#"))
                     continue; // ignore les lignes vides ou commentaires
 
                 var parts = line.Split('=', 2);
-                if (parts.Length==2)
+                if (parts.Length == 2)
                 {
                     _config[parts[0].Trim()] = parts[1].Trim();
-                    Console.WriteLine(parts[0]+"and "+ parts[1]);
+                    Console.WriteLine(parts[0] + " and " + parts[1]);
                 }
             }
-            
-       
 
-
-            foreach (var key in _config)
+            foreach (var kvp in _config)
             {
-                Console.WriteLine($"key: {key.Key} ; values : {key.Value} ");
+                Console.WriteLine($"key: {kvp.Key} ; value: {kvp.Value}");
             }
         }
 
-        public string GetSources()
+        // Structure de retour
+        public record PathInfo(string Path, bool Rooted);
+
+        public PathInfo GetSources()
         {
             if (!_config.TryGetValue("source", out var source))
-                throw new InvalidOperationException("Clé 'source' manquante dans config.ini");
+                throw new InvalidOperationException("Clé 'source' manquante dans configure.ini");
 
-            bool rootSource = _config.TryGetValue("rootSource", out var rootStr) && bool.Parse(rootStr);
-
-            return BuildPath(source, rootSource);
+            // rooted = true si chemin absolu
+            bool rooted = Path.IsPathRooted(source);
+            return new PathInfo(source, rooted);
         }
 
-        public string GetDestination()
+        public PathInfo GetDestination()
         {
             if (!_config.TryGetValue("destination", out var dest))
-                throw new InvalidOperationException("Clé 'destination' manquante dans config.ini");
+                throw new InvalidOperationException("Clé 'destination' manquante dans configure.ini");
 
-            bool rootDest = _config.TryGetValue("rootDestination", out var rootStr) && bool.Parse(rootStr);
-
-            return BuildPath(dest, rootDest);
+            bool rooted = Path.IsPathRooted(dest);
+            return new PathInfo(dest, rooted);
         }
-
-        private string BuildPath(string path, bool useRoot)
+        
+        public bool CopyType()
         {
-            if (useRoot)
-            {
-                // construit à partir de la racine du disque
-                return Path.GetFullPath(path);
-            }
-            else
-            {
-                // construit à partir du dossier utilisateur
-                string userFolder = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-                return Path.Combine(userFolder, path);
-            }
+            if (!_config.TryGetValue("copyFile", out var copyType))
+                throw new InvalidOperationException("Clé 'copyFile' manquante dans configure.ini");
+
+            return copyType == "true";
         }
     }
 }
